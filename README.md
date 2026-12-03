@@ -1,12 +1,12 @@
 # Photo Blog
 
-Static [Hugo](https://gohugo.io/) version of this photo blog. It keeps the previous public routes and the same mono, black-and-white layout: full-frame and grid views, photo pages, and category pages.
+Static [Hugo](https://gohugo.io/) blog using the [PaperMod](https://github.com/adityatelange/hugo-PaperMod) theme. Existing pages stay in `content/`. Photo posts are still folders under `content/photos`.
 
 The site used to be the Next.js [exif-photo-blog](https://github.com/sambecker/exif-photo-blog) app. Photos were stored in Postgres and object storage, not in the repository, so this checkout has no pictures yet. Adding a photo is a folder under `content/photos`.
 
 ## Run locally
 
-Install [Hugo](https://gohugo.io/installation/) (the extended edition is not required), then:
+Install [Hugo](https://gohugo.io/installation/) 0.171.0 or newer (the extended edition is not required), then:
 
 ```bash
 hugo server

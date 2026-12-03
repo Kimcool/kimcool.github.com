@@ -1,3 +1,0 @@
-{{- $photos := where site.RegularPages "Section" "photos" -}}
-{{- $photos = where $photos "Params.private" "ne" true -}}
-{{- return $photos.ByDate.Reverse -}}
