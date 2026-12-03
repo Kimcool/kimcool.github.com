@@ -1,0 +1,63 @@
+name: Deploy Hugo site to Pages
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Hugo
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/hugo.tar.gz" \
+            https://github.com/gohugoio/hugo/releases/download/v0.152.2/hugo_0.152.2_linux-amd64.tar.gz
+          tar -C "$RUNNER_TEMP" -xzf "$RUNNER_TEMP/hugo.tar.gz" hugo
+          sudo mv "$RUNNER_TEMP/hugo" /usr/local/bin/hugo
+          hugo version
+
+      - name: Build
+        run: hugo --baseURL "https://kimcool.github.io/"
+
+      - name: Publish built site at the repository root
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/master' && !contains(github.event.head_commit.message, '[skip ci]'))
+        run: |
+          set -euo pipefail
+          # This user site publishes master:/ with legacy Pages, so the built
+          # files have to sit next to the Hugo source. Keep the source tree
+          # and replace everything else with public/.
+          find . -mindepth 1 -maxdepth 1 \
+            ! -name '.git' \
+            ! -name '.github' \
+            ! -name 'archetypes' \
+            ! -name 'content' \
+            ! -name 'layouts' \
+            ! -name 'static' \
+            ! -name 'hugo.toml' \
+            ! -name 'README.md' \
+            ! -name '.gitignore' \
+            ! -name 'public' \
+            -exec rm -rf {} +
+          cp -a public/. .
+          rm -rf public
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Published site already matches this build."
+            exit 0
+          fi
+          git commit -m "Publish Hugo site [skip ci]"
+          git push origin HEAD:master
